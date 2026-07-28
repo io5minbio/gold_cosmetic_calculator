@@ -1,0 +1,607 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>금값 화장품 계산기</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,500&family=Noto+Serif+KR:wght@400;600;700&family=Noto+Sans+KR:wght@300;400;500;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --ivory: #FBF6EC;
+    --ivory-deep: #F2E9D6;
+    --ink: #17140F;
+    --ink-soft: #4A4438;
+    --gold: #B8912F;
+    --gold-bright: #E7C25F;
+    --gold-light: #EAD8A0;
+    --gold-deep: #7C5E1C;
+    --hairline: rgba(23,20,15,0.12);
+  }
+
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    background: var(--ivory);
+    color: var(--ink);
+    font-family: 'Noto Sans KR', sans-serif;
+    -webkit-font-smoothing: antialiased;
+    min-height: 100vh;
+  }
+
+  .wrap{
+    max-width: 720px;
+    margin: 0 auto;
+    padding: 64px 24px 96px;
+  }
+
+  /* ---------- HERO ---------- */
+  .hero{
+    text-align:center;
+    margin-bottom: 56px;
+    position: relative;
+  }
+  .eyebrow{
+    font-family:'Noto Sans KR', sans-serif;
+    font-size: 12px;
+    letter-spacing: 0.32em;
+    text-transform: uppercase;
+    color: var(--gold-deep);
+    margin-bottom: 18px;
+    font-weight: 500;
+  }
+  .hero h1{
+    font-family: 'Noto Serif KR', serif;
+    font-weight: 700;
+    font-size: clamp(30px, 6vw, 46px);
+    line-height: 1.28;
+    margin: 0 0 16px;
+    letter-spacing: -0.01em;
+  }
+  .hero h1 em{
+    font-style: normal;
+    background: linear-gradient(100deg, #8a6a1f, #d4ab3f 35%, #f2dda0 50%, #d4ab3f 65%, #8a6a1f);
+    background-size: 220% auto;
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    animation: shimmer 6s linear infinite;
+  }
+  @keyframes shimmer{
+    to{ background-position: -220% center; }
+  }
+  .hero p{
+    font-family:'Cormorant Garamond', serif;
+    font-style: italic;
+    font-size: 19px;
+    color: var(--ink-soft);
+    max-width: 440px;
+    margin: 0 auto;
+    line-height: 1.6;
+  }
+
+  .divider{
+    width: 56px;
+    height: 1px;
+    background: var(--gold);
+    margin: 28px auto 0;
+    opacity: 0.6;
+  }
+
+  /* ---------- CARD ---------- */
+  .card{
+    background: #fff;
+    border: 1px solid var(--hairline);
+    border-radius: 2px;
+    padding: 40px 36px;
+    position: relative;
+    box-shadow: 0 1px 0 rgba(23,20,15,0.03);
+  }
+  .card + .card{ margin-top: 20px; }
+
+  .card-label{
+    font-family:'Noto Sans KR';
+    font-size: 11px;
+    letter-spacing: 0.24em;
+    text-transform: uppercase;
+    color: var(--gold-deep);
+    font-weight: 600;
+    margin-bottom: 24px;
+    display:flex;
+    align-items:center;
+    gap: 8px;
+  }
+  .card-label::after{
+    content:'';
+    flex:1;
+    height: 1px;
+    background: var(--hairline);
+  }
+
+  .field{
+    margin-bottom: 22px;
+  }
+  .field:last-child{ margin-bottom: 0; }
+  .field label{
+    display:block;
+    font-size: 13px;
+    color: var(--ink-soft);
+    margin-bottom: 8px;
+    font-weight: 500;
+  }
+  .field-row{
+    display:flex;
+    gap: 12px;
+  }
+  .input-shell{
+    position: relative;
+    flex: 1;
+  }
+  .input-shell input{
+    width: 100%;
+    padding: 13px 16px;
+    border: 1px solid var(--hairline);
+    border-radius: 2px;
+    background: var(--ivory);
+    font-family: 'Noto Sans KR';
+    font-size: 15px;
+    color: var(--ink);
+    transition: border-color 0.2s;
+  }
+  .input-shell input:focus{
+    outline: none;
+    border-color: var(--gold);
+  }
+  .input-shell .unit{
+    position:absolute;
+    right: 16px;
+    top: 50%;
+    transform: translateY(-50%);
+    font-size: 13px;
+    color: var(--ink-soft);
+    pointer-events:none;
+  }
+
+  .toggle-group{
+    display:flex;
+    border: 1px solid var(--hairline);
+    border-radius: 2px;
+    overflow:hidden;
+  }
+  .toggle-group button{
+    flex:1;
+    border:none;
+    background: var(--ivory);
+    padding: 13px 10px;
+    font-family:'Noto Sans KR';
+    font-size: 14px;
+    color: var(--ink-soft);
+    cursor:pointer;
+    transition: all 0.2s;
+  }
+  .toggle-group button + button{ border-left: 1px solid var(--hairline); }
+  .toggle-group button.active{
+    background: var(--ink);
+    color: var(--gold-light);
+    font-weight: 500;
+  }
+
+  .hint{
+    font-size: 12px;
+    color: var(--ink-soft);
+    opacity: 0.75;
+    margin-top: 8px;
+    line-height: 1.5;
+  }
+
+  .check-link{
+    display: inline-block;
+    margin-top: 18px;
+    font-size: 12.5px;
+    color: var(--gold-deep);
+    text-decoration: none;
+    border-bottom: 1px solid rgba(124,94,28,0.35);
+    padding-bottom: 1px;
+  }
+  .check-link:hover{ border-color: var(--gold-deep); }
+
+  /* ---------- RESULT ---------- */
+  .result{
+    text-align:center;
+    padding: 44px 36px 40px;
+  }
+
+  .price-line{
+    font-size: 13px;
+    color: var(--ink-soft);
+    letter-spacing: 0.04em;
+  }
+  .price-line strong{
+    color: var(--ink);
+    font-weight: 700;
+  }
+
+  .gauge{
+    margin: 30px auto 22px;
+    width: 220px;
+    height: 220px;
+    position: relative;
+  }
+  .gauge svg{ transform: rotate(-90deg); }
+  .gauge-bg{ stroke: var(--ivory-deep); }
+  .gauge-fill{
+    stroke: url(#goldGrad);
+    stroke-linecap: round;
+    transition: stroke-dashoffset 1.1s cubic-bezier(.22,1,.36,1);
+  }
+  .gauge-center{
+    position:absolute;
+    inset:0;
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    justify-content:center;
+  }
+  .gauge-pct{
+    font-family:'Noto Serif KR', serif;
+    font-weight: 700;
+    font-size: 32px;
+    line-height:1;
+  }
+  .gauge-pct span{ font-size: 16px; font-weight:400; margin-left:2px; }
+  .gauge-sub{
+    font-size: 11px;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--ink-soft);
+    margin-top: 8px;
+  }
+
+  .stat-row{
+    display:flex;
+    justify-content:center;
+    gap: 40px;
+    margin: 8px 0 28px;
+  }
+  .stat{ text-align:center; }
+  .stat .num{
+    font-family:'Noto Serif KR', serif;
+    font-size: 22px;
+    font-weight: 700;
+    color: var(--ink);
+  }
+  .stat .lbl{
+    font-size: 11px;
+    color: var(--ink-soft);
+    margin-top: 4px;
+    letter-spacing: 0.08em;
+  }
+
+  .caption{
+    font-family:'Cormorant Garamond', serif;
+    font-style: italic;
+    font-size: 20px;
+    line-height: 1.5;
+    color: var(--gold-deep);
+    max-width: 380px;
+    margin: 0 auto;
+    padding-top: 20px;
+    border-top: 1px solid var(--hairline);
+  }
+
+  /* ---------- FACT ---------- */
+  .fact{
+    background: var(--ink);
+    color: var(--ivory);
+    border-radius: 2px;
+    padding: 26px 32px;
+    margin-top: 20px;
+  }
+  .fact-title{
+    font-size: 11px;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--gold-light);
+    margin-bottom: 12px;
+    font-weight: 600;
+  }
+  .fact ul{
+    margin:0; padding: 0 0 0 18px;
+    font-size: 14px;
+    line-height: 1.75;
+    color: rgba(251,246,236,0.82);
+  }
+  .fact li::marker{ color: var(--gold-light); }
+
+  .calc-note p{
+    font-size: 13.5px;
+    line-height: 1.7;
+    color: var(--ink-soft);
+    margin: 0 0 14px;
+  }
+  .calc-note p:last-of-type{ margin-bottom: 18px; }
+  .calc-note strong{ color: var(--ink); }
+  .calc-warn{
+    font-size: 12.5px !important;
+    opacity: 0.85;
+  }
+
+  .footnote{
+    text-align:center;
+    font-size: 11.5px;
+    color: var(--ink-soft);
+    opacity: 0.6;
+    margin-top: 32px;
+    line-height: 1.6;
+  }
+
+  @media (max-width: 480px){
+    .wrap{ padding: 44px 16px 72px; }
+    .card{ padding: 30px 22px; }
+    .stat-row{ gap: 24px; }
+  }
+
+  @media (prefers-reduced-motion: reduce){
+    .hero h1 em{ animation: none; }
+    .gauge-fill{ transition: none; }
+  }
+</style>
+</head>
+<body>
+
+<div class="wrap">
+
+  <div class="hero">
+    <div class="eyebrow">Gold · Cosmetic Value Index</div>
+    <h1>이 화장품, 금으로 치면<br><em>몇 돈</em>일까요</h1>
+    <p>같은 값이면 금으로 살 수 있는 만큼, 오늘의 시세로 환산해 드립니다.</p>
+    <div class="divider"></div>
+  </div>
+
+  <div class="card">
+    <div class="card-label">오늘의 금 시세</div>
+
+    <div class="field">
+      <label for="donPrice">금 1돈 가격</label>
+      <div class="input-shell">
+        <input type="text" id="donPrice" inputmode="numeric" value="870,000">
+        <span class="unit">원 / 돈</span>
+      </div>
+      <div class="hint">3.75g 기준 · 아래 링크에서 오늘 시세 확인 후 직접 입력해 주세요</div>
+    </div>
+
+    <a class="check-link" href="https://koreagoldx.co.kr/price/gold" target="_blank" rel="noopener">오늘 실제 국내 금 시세 확인하러 가기 ↗</a>
+  </div>
+
+  <div class="card">
+    <div class="card-label">화장품 정보</div>
+    <div class="field">
+      <label for="price">제품 가격</label>
+      <div class="input-shell">
+        <input type="text" id="price" inputmode="numeric" value="58,000">
+        <span class="unit">원</span>
+      </div>
+    </div>
+    <div class="field">
+      <label>용량 단위</label>
+      <div class="toggle-group">
+        <button type="button" class="active" data-unit="g">g (고형)</button>
+        <button type="button" data-unit="ml">ml (액상)</button>
+      </div>
+    </div>
+    <div class="field">
+      <label for="capacity">용량</label>
+      <div class="input-shell">
+        <input type="text" id="capacity" inputmode="numeric" value="50">
+        <span class="unit" id="capUnit">g</span>
+      </div>
+      <div class="hint" id="capHint">g 제품은 같은 무게의 금(고체)과 비교해요.</div>
+    </div>
+  </div>
+
+  <div class="card result">
+    <div class="price-line">제품 가격 <strong id="outPrice">58,000원</strong></div>
+
+    <div class="gauge">
+      <svg width="220" height="220" viewBox="0 0 220 220">
+        <defs>
+          <linearGradient id="goldGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stop-color="#8a6a1f"/>
+            <stop offset="50%" stop-color="#e6c25f"/>
+            <stop offset="100%" stop-color="#8a6a1f"/>
+          </linearGradient>
+        </defs>
+        <circle class="gauge-bg" cx="110" cy="110" r="94" fill="none" stroke-width="14"/>
+        <circle class="gauge-fill" id="gaugeFill" cx="110" cy="110" r="94" fill="none" stroke-width="14"
+                stroke-dasharray="590.6" stroke-dashoffset="590.6"/>
+      </svg>
+      <div class="gauge-center">
+        <div class="gauge-pct" id="gaugePct">0<span>%</span></div>
+        <div class="gauge-sub" id="gaugeSubLabel">금 가격 대비</div>
+      </div>
+    </div>
+
+    <div class="stat-row">
+      <div class="stat">
+        <div class="num" id="statDon">0.067돈</div>
+        <div class="lbl">금 환산</div>
+      </div>
+      <div class="stat">
+        <div class="num" id="statGram">0.25g</div>
+        <div class="lbl">금 무게</div>
+      </div>
+    </div>
+
+    <div class="caption" id="captionText">얼굴에 금 0.067돈을 올리는 셈입니다.</div>
+  </div>
+
+  <div class="card calc-note">
+    <div class="card-label">이 가격, 어떻게 계산했나요?</div>
+    <p>금 1돈 가격을 직접 입력하면, 3.75g(1돈) 기준으로 화장품 가격을 <strong>금 무게</strong>로 환산해요. g 제품은 같은 무게의 고체 금과, ml 제품은 액체 금(1ml ≈ 17g)의 밀도로 비교해요.</p>
+    <p class="calc-warn">금 시세는 매일 바뀌니까, 계산 전에 아래 링크에서 오늘 시세를 확인하고 입력값을 업데이트해 주세요.</p>
+    <a class="check-link" href="https://koreagoldx.co.kr/price/gold" target="_blank" rel="noopener">한국금거래소에서 오늘 시세 확인하기 ↗</a>
+  </div>
+
+  <div class="fact">
+    <div class="fact-title">알고 계셨나요?</div>
+    <ul>
+      <li>금은 물보다 약 19배 무거운 금속이에요.</li>
+      <li>금은 국제적으로 무게(g) 기준으로 거래돼요.</li>
+      <li>액체 화장품은 부피(ml)로 팔리기 때문에, 이 계산기는 액체 금의 밀도(약 17g/ml)를 이용해 ml 기준으로 비교해요.</li>
+    </ul>
+  </div>
+
+  <div class="footnote">
+    ml 제품은 g로 환산하지 않아요. 제품마다 밀도가 달라 부피를 무게로 바꾸면 오차가 생기기 때문에,<br>
+    액체 상태의 금과 부피 대 부피로 비교해요. · 금 시세는 국제 시세 기반 추정치이니 참고용으로만 봐주세요.
+  </div>
+
+</div>
+
+<script>
+(function(){
+  const donPriceEl = document.getElementById('donPrice');
+  const priceEl = document.getElementById('price');
+  const capacityEl = document.getElementById('capacity');
+  const capUnitEl = document.getElementById('capUnit');
+  const capHintEl = document.getElementById('capHint');
+  const toggleBtns = document.querySelectorAll('.toggle-group button');
+
+  const outPrice = document.getElementById('outPrice');
+  const statDon = document.getElementById('statDon');
+  const statGram = document.getElementById('statGram');
+  const gaugePct = document.getElementById('gaugePct');
+  const gaugeSubLabel = document.getElementById('gaugeSubLabel');
+  const gaugeFill = document.getElementById('gaugeFill');
+  const captionText = document.getElementById('captionText');
+
+  const CIRC = 2 * Math.PI * 94; // ~590.6
+  let unit = 'g';
+
+  function parseNum(el){
+    const v = parseFloat(String(el.value).replace(/[^0-9.]/g, ''));
+    return isNaN(v) || v <= 0 ? 0 : v;
+  }
+
+  function formatWon(n){
+    return Math.round(n).toLocaleString('ko-KR') + '원';
+  }
+
+  function formatSmart(n, unitLabel){
+    if (n === 0) return '0' + unitLabel;
+    if (n >= 100) return n.toFixed(0) + unitLabel;
+    if (n >= 1) return n.toFixed(2) + unitLabel;
+    if (n >= 0.01) return n.toFixed(3) + unitLabel;
+    // very small numbers: show meaningful significant digits
+    return n.toPrecision(2) + unitLabel;
+  }
+
+  function formatPercentDisplay(p){
+    if (p >= 10) return p.toFixed(1);
+    if (p >= 1) return p.toFixed(2);
+    if (p >= 0.01) return p.toFixed(3);
+    return p.toPrecision(2);
+  }
+
+  // maps a percentage (0 ~ huge) to a 0-100 gauge fill using a log-friendly curve,
+  // so tiny ratios (0.003%) still show a visible sliver and 100%+ fills the ring.
+  function gaugeFillPercent(p){
+    if (p <= 0) return 0;
+    const capped = Math.min(p, 100);
+    // sqrt curve gives small values more visual presence without misleading the number shown
+    const visual = Math.sqrt(capped / 100) * 100;
+    return Math.max(visual, p > 0 ? 2 : 0);
+  }
+
+  function pickCaption(donAmount, ratio, unit){
+    if (ratio >= 50) {
+      return `이 제품, 정말 금값이네요. 같은 무게의 금과 거의 맞먹어요.`;
+    }
+    if (donAmount >= 0.1) {
+      return `얼굴에 금 ${donAmount.toFixed(3)}돈을 올리는 셈입니다.`;
+    }
+    if (unit === 'ml') {
+      return `오늘도 얼굴에 (아주 조금) 금을 바르고 계시네요, 액체로 치면요.`;
+    }
+    return `오늘도 얼굴에 금을 살짝 올리고 계시네요.`;
+  }
+
+  function update(){
+    const donPrice = parseNum(donPriceEl);
+    const price = parseNum(priceEl);
+    const capacity = parseNum(capacityEl);
+
+    outPrice.textContent = formatWon(price);
+
+    if (donPrice <= 0 || price <= 0) {
+      statDon.textContent = '-';
+      statGram.textContent = '-';
+      gaugePct.innerHTML = '0<span>%</span>';
+      gaugeFill.style.strokeDashoffset = CIRC;
+      captionText.textContent = '금 시세와 제품 가격을 입력해 주세요.';
+      return;
+    }
+
+    // Always: how much gold (don/g) does this price convert to
+    const donAmount = price / donPrice;
+    const gramAmount = donAmount * 3.75;
+    statDon.textContent = formatSmart(donAmount, '돈');
+    statGram.textContent = formatSmart(gramAmount, 'g');
+
+    let ratio = 0;
+
+    if (capacity > 0) {
+      const gold1g = donPrice / 3.75;
+
+      if (unit === 'g') {
+        const cosmetic1g = price / capacity;
+        ratio = (cosmetic1g / gold1g) * 100;
+        gaugeSubLabel.textContent = '같은 무게의 금(고체) 대비';
+      } else {
+        const liquidGold1ml = gold1g * 17;
+        const cosmetic1ml = price / capacity;
+        ratio = (cosmetic1ml / liquidGold1ml) * 100;
+        gaugeSubLabel.textContent = '액체 금(1ml ≈ 17g) 대비';
+      }
+    }
+
+    gaugePct.innerHTML = formatPercentDisplay(ratio) + '<span>%</span>';
+    const fillPct = gaugeFillPercent(ratio);
+    const offset = CIRC - (fillPct / 100) * CIRC;
+    gaugeFill.style.strokeDashoffset = offset;
+
+    captionText.textContent = pickCaption(donAmount, ratio, unit);
+  }
+
+  function formatInputOnBlur(el){
+    const v = parseNum(el);
+    if (v > 0) el.value = v.toLocaleString('ko-KR');
+  }
+
+  [donPriceEl, priceEl, capacityEl].forEach(el => {
+    el.addEventListener('input', update);
+    el.addEventListener('blur', () => { formatInputOnBlur(el); update(); });
+  });
+
+  toggleBtns.forEach(btn => {
+    btn.addEventListener('click', () => {
+      toggleBtns.forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      unit = btn.dataset.unit;
+      capUnitEl.textContent = unit;
+      if (unit === 'g') {
+        capHintEl.textContent = 'g 제품은 같은 무게의 금(고체)과 비교해요.';
+      } else {
+        capHintEl.textContent = 'ml 제품은 g로 바꾸지 않고, 액체 금과 부피로 비교해요.';
+      }
+      update();
+    });
+  });
+
+  update();
+})();
+</script>
+
+</body>
+</html>
